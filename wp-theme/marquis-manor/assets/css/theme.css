@@ -1,0 +1,98 @@
+/* Marquis Manor — theme additions on top of the original component styles (original.css). */
+
+/* Accessibility --------------------------------------------------------------------------------- */
+.screen-reader-text {
+  border: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute !important;
+  width: 1px;
+  word-wrap: normal !important;
+}
+.screen-reader-text:focus {
+  background: var(--c-yellow);
+  clip: auto;
+  clip-path: none;
+  color: var(--c-black);
+  height: auto;
+  left: 1rem;
+  padding: 1rem;
+  top: 1rem;
+  width: auto;
+  z-index: 100000;
+}
+:focus-visible { outline: 1px solid var(--c-brown); outline-offset: 2px; }
+
+/* Honeypot field of the admission forms. */
+.mm-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Server-side form messages (validation / rate limit). */
+.mm-form-message { color: var(--c-red); margin: var(--mm) 0 0; }
+.full-screen-form .mm-form-message { color: var(--c-red); }
+form.-sending .button { opacity: .5; pointer-events: none; }
+
+/* WordPress admin bar: keep the fixed header below it. */
+.admin-bar header[data-v-81ce8483] { top: 32px; }
+@media (max-width: 782px) { .admin-bar header[data-v-81ce8483] { top: 46px; } }
+@media (max-width: 600px) { #wpadminbar { position: fixed; } }
+
+/* Header cart button (WooCommerce) — sits in the free grid column next to the request button. */
+header .-w[data-v-81ce8483] > .button.mm-cart { --left: 3; --width: 1; align-self: center; pointer-events: all; gap: .35em; }
+header .-w[data-v-81ce8483] > .button.mm-cart .mm-cart-count {
+  align-items: center; background: var(--c-black); border-radius: 1em; color: var(--c-yellow);
+  display: inline-flex; justify-content: center; line-height: 1; min-width: 1.6em; padding: .25em .4em;
+}
+header .-w[data-v-81ce8483] > .button.mm-cart .mm-cart-count.-empty { opacity: .45; }
+header .-w[data-v-81ce8483] > .button.mm-cart .text { flex: none; }
+header .-w[data-v-81ce8483] > .button.mm-cart .text,
+header .-w[data-v-81ce8483] > .button.mm-cart .text * { white-space: nowrap; }
+header .-w[data-v-81ce8483] > .button.mm-cart .mm-cart-count { flex: none; }
+header.-dark .-w[data-v-81ce8483] > .button.mm-cart .mm-cart-count { background: var(--c-black); }
+@media (max-width: 1023px) {
+  /* One narrow column on phones: the count badge alone. */
+  header .-w[data-v-81ce8483] > .button.mm-cart { justify-self: center; padding-left: .5em; padding-right: .5em; }
+  header .-w[data-v-81ce8483] > .button.mm-cart .text { display: none; }
+}
+@media (min-width: 1024px) {
+  header .-w[data-v-81ce8483] > .button.mm-cart { --left: 9; --width: 1; }
+}
+
+/* Objects carousel: optional product link for the active object. */
+.c-sequence .mm-object-link { --left: 1; --width: 6; align-self: end; display: flex; justify-content: center; position: relative; z-index: 5; grid-row: 1; margin-bottom: calc(var(--g-gap) * 2); }
+.c-sequence .mm-object-link[hidden] { display: none; }
+@media (min-width: 1024px) { .c-sequence .mm-object-link { --left: 5; --width: 4; } }
+
+/* Editor content in the policy / article layout ------------------------------------------------- */
+.page section .-w article.mm-prose ul,
+.page section .-w article.mm-prose ol { font-size: var(--m); margin: var(--p) 0; padding-left: 1.2em; }
+.page section .-w article.mm-prose li { margin: .35em 0; }
+.page section .-w article.mm-prose img { display: block; height: auto; max-width: 100%; }
+.page section .-w article.mm-prose figure { margin: var(--h5) 0; }
+.page section .-w article.mm-prose figcaption { font-size: var(--mm); opacity: .6; margin-top: .5em; }
+.page section .-w article.mm-prose blockquote { border-left: 1px solid var(--c-brown); font-family: var(--font-t-1); font-size: var(--h5); margin: var(--h5) 0; padding-left: var(--p); }
+.page section .-w article.mm-prose h2 { margin: var(--h4) 0 var(--h6); }
+.page section .-w article.mm-prose h4,
+.page section .-w article.mm-prose h5,
+.page section .-w article.mm-prose h6 { margin: var(--h6) 0 var(--p); }
+.page section .-w article.mm-prose .mm-meta { opacity: .6; }
+.page section .-w article.mm-prose .mm-thumb { margin: var(--h5) 0; }
+.page section .-w article .nav-links { display: flex; gap: var(--p); font-size: var(--m); justify-content: space-between; margin-top: var(--h5); }
+.page section .-w article .nav-links a { color: var(--c-brown); }
+.alignleft { float: left; margin: 0 var(--p) var(--p) 0; }
+.alignright { float: right; margin: 0 0 var(--p) var(--p); }
+.aligncenter { margin-left: auto; margin-right: auto; }
+.wp-caption, .gallery-caption, .sticky, .bypostauthor { max-width: 100%; }
+.search-form { display: flex; gap: .5em; margin-top: var(--p); }
+.search-form input[type="search"] { background: transparent; border: 0; border-bottom: 1px solid rgba(var(--c-black-rgb), .3); font: inherit; padding: .4em 0; flex: 1; }
+
+/* Wide column for WooCommerce pages (cart, checkout, account, shop). */
+.page section .-w .mm-shop-article,
+.page section .-w article.mm-shop-article { --left: 1; --width: 6; min-width: 0; }
+@media (min-width: 1024px) {
+  .page section .-w .mm-shop-article,
+  .page section .-w article.mm-shop-article { --left: 2; --width: 10; }
+}

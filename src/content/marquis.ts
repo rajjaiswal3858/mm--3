@@ -1,0 +1,338 @@
+// Marquis Manor content — single source of truth for brand copy, contact details, collections,
+// products and team used across the site.
+//
+// Sources: https://themarquismanor.com/ (home, about-us, company, team, contact, collections,
+// privacy-policy and product pages, retrieved 2026-12-02) and the "Home_Page" Google Drive folder
+// (interior renders, product renders, bar + wing console animations). The official site spells the
+// brand "Marquise Manor" in a few paragraphs; it is normalised here to "Marquis Manor".
+
+export const SITE = {
+  name: 'Marquis Manor',
+  legalName: 'TheMarquisManor',
+  logo: { the: 'The', first: 'Marquis', second: 'Manor', tagline: 'Luxury Furniture Group' },
+  title: 'Luxury Furniture & Bespoke Designer Furniture | Marquis Manor',
+  description:
+    'Discover bespoke luxury furniture by Marquis Manor. Explore designer sofas, chairs, tables, beds and statement pieces crafted with exceptional artistry and craftsmanship.',
+  motto: 'Grandeur. Artistry. Effortless Panache.',
+  url: 'https://themarquismanor.com',
+};
+
+export const CONTACT = {
+  email: 'Info@marquismanor.com',
+  phone: '9211499882',
+  offices: [
+    { city: 'New Delhi', address: 'M-92, 1st Floor, GK-1, New Delhi - 110048' },
+    {
+      city: 'Dubai',
+      address: 'Office# 103, Taj Wellington Mews by BNW (Previously known as Dusit Princess Residences), Dubai Marina, Dubai, U.A.E.',
+    },
+  ],
+};
+
+export const SOCIAL = [
+  { name: 'Instagram', href: 'https://www.instagram.com/themarquismanor/' },
+  { name: 'Facebook', href: 'https://www.facebook.com/themarquismanor/' },
+  { name: 'Pinterest', href: 'https://in.pinterest.com/marquismanor/' },
+  { name: 'X', href: 'https://x.com/themarquismanor' },
+  { name: 'Threads', href: 'https://www.threads.com/@themarquismanor' },
+  { name: 'YouTube', href: 'https://www.youtube.com/@themarquismanor' },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/company/themarquismanor/' },
+];
+
+/** Site routes (old Obsidian Assembly paths redirect here — see next.config.mjs). */
+export const ROUTES = {
+  home: '/',
+  collections: '/collections',
+  furniture: '/furniture',
+  about: '/about',
+  contact: '/contact',
+  team: '/team',
+  privacy: '/privacy-policy',
+};
+
+const IMG = '/images/marquis';
+
+/** The seven collections shown on the home page of the official site, with their interior renders. */
+export type Collection = {
+  name: string;
+  /** Short mood line distilled from the collection description. */
+  mood: string;
+  /** Official description (first sentence used where space is short). */
+  description: string;
+  short: string;
+  signature: string;
+  /** Full-resolution render (native pixels, quality 100, 4:4:4). */
+  image: string;
+};
+
+export const COLLECTIONS: Collection[] = [
+  {
+    name: 'Ocean',
+    mood: 'Serenity · Sophistication',
+    description:
+      'The Ocean Collection by Marquis Manor draws inspiration from both the mystery and the serene beauty of the sea. Every artwork stirs feelings of serenity, sophistication, and enduring linkage to water marvels of the world.',
+    short: 'Fluid forms and organic textures drawn from ocean waves, marine life and coastal elements.',
+    signature: 'Calming hues of the sea.',
+    image: `${IMG}/collections/ocean.jpg`,
+  },
+  {
+    name: 'Astronomica',
+    mood: 'Cosmic · Celestial',
+    description:
+      'The Astronomica Collection symbolizes the wonders of the universe. Each piece is designed with cosmic patterns, starry accents and celestial hues to reflect the awe, beauty, and majesty of the cosmos.',
+    short: 'Cosmic patterns, starry accents and celestial hues inspired by the night sky and beyond.',
+    signature: 'Ethereal elegance.',
+    image: `${IMG}/collections/astronomica.jpg`,
+  },
+  {
+    name: 'Jungle Book',
+    mood: 'Wild · Vibrant',
+    description:
+      'The Jungle Book Collection is inspired by the unblemished beauty and vibrancy of nature. Each piece celebrates wild textures, colors, and vivid patterns that recall the forests, creatures, and journey of the wild.',
+    short: 'Wild textures, colours and vivid patterns that recall the forests and creatures of the wild.',
+    signature: 'Signature piece: Egg Center Table.',
+    image: `${IMG}/collections/jungle-book.jpg`,
+  },
+  {
+    name: 'Marquis Sustainable',
+    mood: 'Responsible · Timeless',
+    description:
+      'The Marquis Sustainable Collection embraces sustainable living and timeless design. All products are made using responsibly sourced materials and sustainable production methods.',
+    short: 'Responsibly sourced materials and sustainable production, balancing modern luxury with a greener future.',
+    signature: 'Signature piece: Earth Sofa.',
+    image: `${IMG}/collections/sustainable.jpg`,
+  },
+  {
+    name: 'Circus',
+    mood: 'Playful · Theatrical',
+    description:
+      'Inspired by the fantastical circus arts, the Circus Collection by Marquis Manor pairs vivid colors, fanciful forms, and dynamic textures to evoke the joy, playfulness, drama, and nostalgia of the big top.',
+    short: 'Vivid colours, fanciful forms and dynamic textures that bring fun and theatricality to a space.',
+    signature: 'The joy of the big top.',
+    image: `${IMG}/collections/circus.jpg`,
+  },
+  {
+    name: 'House of Cards',
+    mood: 'Geometric · Bold',
+    description:
+      'The House of Cards Collection from Marquis Manor conveys the balance and bold geometric shapes of stacked cards, with strong line work, layered shapes and dynamic patterns.',
+    short: 'Strong line work and layered shapes exploring the tension between stability and fragility.',
+    signature: 'Symmetry, gravity and visual tension.',
+    image: `${IMG}/collections/house-of-cards.jpg`,
+  },
+  {
+    name: 'Mask',
+    mood: 'Mystery · Expression',
+    description:
+      "Influenced by the mystery associated with cultural masks and hidden identities, Marquis Manor's Mask Collection creates a bold statement with artful details, rich carvings, style in contrast, and mystery.",
+    short: 'Artful details and rich carvings fusing traditional inspiration, symbolism and modern art.',
+    signature: 'The art of disguise.',
+    image: `${IMG}/collections/mask.jpg`,
+  },
+];
+
+/** Total collections listed on themarquismanor.com/collections. */
+export const COLLECTION_COUNT = 11;
+
+export type Product = {
+  name: string;
+  category: string;
+  collection?: string;
+  description?: string;
+  dimensions?: string;
+  materials?: string;
+  image: string;
+  card: string;
+  /** Transparent cut-out for the animated Signature Pieces intro row (800px wide; drawn at ~130px). */
+  cardCutout?: string;
+  /** The cut-out is trimmed to the product (no 3:4 frame), so the intro row insets it. */
+  trimmed?: boolean;
+  cutout?: string;
+  href: string;
+};
+
+/** Featured pieces from the home page of the official site (details from their product pages). */
+export const PRODUCTS: Record<string, Product> = {
+  wingConsole: {
+    name: 'Wing Console',
+    category: 'Console',
+    collection: 'Angel',
+    image: `${IMG}/products/wing-console.jpg`,
+    card: `${IMG}/products/wing-console-card.jpg`,
+    cardCutout: `${IMG}/row/wing-console.webp`,
+    trimmed: true,
+    cutout: `${IMG}/cutouts/wing-console.webp`,
+    href: `${SITE.url}/product/wing-console/`,
+  },
+  angelTable: {
+    name: 'Angel Center Table',
+    category: 'Center Table',
+    collection: 'Angel',
+    dimensions: 'W 180cm × D 90cm × H 75cm',
+    materials: 'Marble, metal, fiberglass',
+    image: `${IMG}/products/angel-center-table.jpg`,
+    card: `${IMG}/products/angel-center-table-card.jpg`,
+    cardCutout: `${IMG}/row/angel-center-table.webp`,
+    cutout: `${IMG}/cutouts/angel-center-table.webp`,
+    trimmed: true,
+    href: `${SITE.url}/product/angel-center-table/`,
+  },
+  crocodileSofa: {
+    name: 'Crocodile Sofa',
+    category: 'Sofa',
+    collection: 'Ocean',
+    dimensions: 'W 210cm × D 90cm × H 90cm',
+    materials: 'Upholstery, resin, fiberglass, beaten metal, HDHMR',
+    image: `${IMG}/cutouts/crocodile-sofa.webp`,
+    card: `${IMG}/products/crocodile-sofa-card.jpg`,
+    cardCutout: `${IMG}/row/crocodile-sofa.webp`,
+    cutout: `${IMG}/cutouts/crocodile-sofa.webp`,
+    trimmed: true,
+    href: `${SITE.url}/product/crocodile-sofa/`,
+  },
+  earthSofa: {
+    name: 'Earth Sofa',
+    category: 'Sofa',
+    collection: 'Marquis Sustainable',
+    description:
+      'A sculptural tribute to grounded elegance. Clean lines and balanced volumes evoke elemental forms, making it a centering object that grounds the interior with quiet strength.',
+    dimensions: 'W 210cm × D 90cm × H 90cm',
+    materials: 'Hyacinth, Wood PU Polish, Upholstery, Champagne Gold Polish',
+    image: `${IMG}/products/earth-sofa.webp`,
+    card: `${IMG}/products/earth-sofa-card.webp`,
+    cardCutout: `${IMG}/row/earth-sofa.webp`,
+    cutout: `${IMG}/cutouts/earth-sofa.webp`,
+    href: `${SITE.url}/product/earth-sofa/`,
+  },
+  eggTable: {
+    name: 'Egg Center Table',
+    category: 'Center Table',
+    collection: 'Jungle Book',
+    description:
+      'A rebirth and modern refinement. Gentleness and strength shared through its half-cracked shell, on a sculpted base crafted in organic materials.',
+    dimensions: 'W 120cm × D 150cm × H 45cm',
+    materials: 'Marble top, Champagne Gold Polish, HDHMR, Metal, Veneer',
+    image: `${IMG}/products/egg-center-table.webp`,
+    card: `${IMG}/products/egg-center-table-card.webp`,
+    cardCutout: `${IMG}/row/egg-center-table.webp`,
+    cutout: `${IMG}/cutouts/egg-table.webp`,
+    href: `${SITE.url}/product/egg-center-table/`,
+  },
+  butterflyTable: {
+    name: 'Butterfly Center Table',
+    category: 'Center Table',
+    collection: 'Bagicha',
+    description:
+      'Wing-inspired stainless steel legs in a soft champagne gold finish with marble details, bringing motion and grace to any room.',
+    dimensions: 'W 120cm × D 120cm × H 45cm',
+    materials: 'PVD coated stainless steel, marble',
+    image: `${IMG}/products/butterfly-center-table.webp`,
+    card: `${IMG}/products/butterfly-center-table-card.webp`,
+    cardCutout: `${IMG}/row/butterfly-center-table.webp`,
+    href: `${SITE.url}/product/butterfly-center-table/`,
+  },
+  rossieChair: {
+    name: 'Rossie Chair',
+    category: 'Chair',
+    image: `${IMG}/products/rossie-chair.webp`,
+    card: `${IMG}/products/rossie-chair-card.webp`,
+    cardCutout: `${IMG}/row/rossie-chair.webp`,
+    cutout: `${IMG}/cutouts/rossie-chair.webp`,
+    href: `${SITE.url}/product/the-rossie/`,
+  },
+  buckleTable: {
+    name: 'Buckle Center Table',
+    category: 'Center Table',
+    collection: 'Accessories',
+    description:
+      'Audacious elegance from a graceful redesign of the everyday buckle form — proof that refinement and modern flair go together.',
+    dimensions: 'W 150cm × D 90cm × H 45cm',
+    materials: 'Veneer, stainless steel, metallic paint',
+    image: `${IMG}/products/buckle-center-table.webp`,
+    card: `${IMG}/products/buckle-center-table-card.webp`,
+    href: `${SITE.url}/product/buckle-center-table/`,
+  },
+  stepConsole: {
+    name: 'Step Console',
+    category: 'Console',
+    image: `${IMG}/products/step-console.webp`,
+    card: `${IMG}/products/step-console-card.webp`,
+    href: `${SITE.url}/product/step-console-green/`,
+  },
+};
+
+export const CUSTOMISATION =
+  'All types of customisations are available and made to order — including choice of materials, finish, and dimensions.';
+
+export const CORE_VALUES = [
+  { title: 'Designing Dreams, Authentically', text: 'We interpret our clients’ aspirations into spatial poetry, grounded in thoughtful, lifestyle-driven design.' },
+  { title: 'Transparency as a Principle', text: 'Our proposals are rooted in integrity — free of embellishment, always honest, always considered.' },
+  { title: 'Unceasing Innovation', text: 'No two clients, visions, or creations are ever alike. We approach every project as a fresh canvas.' },
+  { title: 'Personal Alignment', text: 'By deeply understanding our clients, we craft spaces that reflect not just taste, but truth.' },
+  { title: 'A Fully In-House Design Studio', text: 'Every design is born and nurtured within our studio walls.' },
+];
+
+export const TEAM = [
+  {
+    name: 'Shruti Sodhi',
+    role: 'Creative Director',
+    bio: 'As the creative soul of Marquis Manor, Shruti Sodhi brings visionary depth and refined sensibility to every project. Her holistic approach marries timeless elegance with contemporary luxury, crafting interiors that breathe sophistication and soul.',
+  },
+  {
+    name: 'Shreya',
+    role: 'Head of Interior Design',
+    bio: 'Interpreting lifestyle, architecture, and spatial dynamics, our Head of Interior Design transforms vision into emotive environments. Every floor plan is a narrative — curated with artistry, purpose, and a sense of place.',
+  },
+  {
+    name: 'Rahul',
+    role: 'Head of Production Design',
+    bio: 'Where vision meets execution, our Head of Production Design ensures seamless translation from concept to creation, upholding rigorous quality benchmarks across every phase of fabrication.',
+  },
+  {
+    name: 'Raju',
+    role: 'Head of 3D Design',
+    bio: 'Under the expert eye of our Head of 3D Design, virtual becomes visible. Photorealistic renderings let clients immerse in the design narrative before the first stone is laid.',
+  },
+  {
+    name: 'Yash',
+    role: '3D Visualizer',
+    bio: '',
+  },
+  {
+    name: 'Aayush Singh',
+    role: 'SEO & SMO Manager',
+    bio: 'Aayush strengthens the brand’s digital presence through SEO, social media, content strategy and digital marketing, connecting Marquis Manor’s luxury furniture and design story with the right audience.',
+  },
+];
+
+export const STUDIO_STRENGTHS = [
+  { title: 'Creative Autonomy', text: 'Every design is born and nurtured within our studio walls.' },
+  { title: 'Craftsmanship Control', text: 'From material selection to finish, quality is ensured.' },
+  { title: 'Efficient Timelines', text: 'Streamlined in-house processes enable faster delivery.' },
+  { title: 'Tailored Solutions', text: 'Every client receives a one-of-one experience.' },
+  { title: 'Cohesive Aesthetic', text: 'Unified vision across furniture and interior design.' },
+  { title: 'Global Appeal', text: 'Designs resonate with international sensibilities.' },
+];
+
+/** Appointment / enquiry form (official "Book An Appointment To View Our Luxury Catalogue"). */
+export const ENQUIRY = {
+  open: 'Book Appointment',
+  headerButton: 'Enquire Now',
+  // Two single words (split-text titles drop inner spaces; the column fits ~9 letters).
+  title: ['Private', 'Viewing'],
+  submit: 'Request Appointment',
+  agreement: 'I agree to be contacted by Marquis Manor regarding my appointment request.',
+  policyLink: 'Read our Privacy Policy',
+  fields: {
+    name: { label: 'Full Name', l1: 'Full', l2: 'Name', placeholder: 'Your name' },
+    email: { label: 'Email Address', l1: 'Email', l2: 'Address', placeholder: 'name@example.com' },
+    phone: { label: 'Phone Number', placeholder: '+971 / +91' },
+    city: { label: 'City', placeholder: 'Dubai' },
+    message: { label: 'Your Requirements /', l1: 'Your', l2: 'Requirements /', placeholder: 'Home or office, the rooms you are furnishing, pieces you love…' },
+  },
+  thanks: {
+    title: 'Thank you',
+    line1: 'Your appointment request has been noted.',
+    line2: 'A Marquis Manor designer will be in touch.',
+  },
+};

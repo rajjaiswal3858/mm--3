@@ -1,0 +1,16 @@
+/*
+Theme Name: Marquis Manor
+Theme URI: https://example.com/marquis-manor
+Author: Marquis Manor
+Description: Custom WordPress + WooCommerce theme for Marquis Manor. Cinematic, scroll-driven layout with WebGL relief and particle effects, smooth scrolling and page transitions. All copy and imagery is editable from the dashboard (page meta boxes and Appearance → Theme Settings).
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 6.8
+Requires PHP: 7.4
+License: Proprietary
+Text Domain: marquis-manor
+Tags: custom-menu, featured-images, e-commerce, one-column, dark
+WC requires at least: 8.0
+*/
+
+/* Front-end styles are enqueued from assets/css (see inc/assets.php). */

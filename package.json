@@ -1,0 +1,27 @@
+{
+  "name": "obsidian-assembly-next",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "extract": "node scripts/extract-css.mjs"
+  },
+  "dependencies": {
+    "@fiddle-digital/string-tune": "1.2.7",
+    "next": "15.3.9",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.25.4",
+    "parse5": "^7.2.1",
+    "typescript": "5.8.3"
+  }
+}

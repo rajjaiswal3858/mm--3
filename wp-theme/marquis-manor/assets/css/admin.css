@@ -1,0 +1,16 @@
+/* Marquis Manor — dashboard field UI */
+.mm-fields th { width: 220px; }
+.mm-media { display: flex; gap: 12px; align-items: flex-start; }
+.mm-media-preview { width: 120px; min-height: 60px; background: #151415; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex: none; }
+.mm-media-preview img, .mm-media-preview video { max-width: 100%; max-height: 120px; display: block; }
+.mm-media-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.mm-media-path { font-size: 11px; color: #646970; word-break: break-all; }
+.mm-repeater .mm-rows { margin: 0; list-style: none; }
+.mm-repeater .mm-row { border: 1px solid #dcdcde; background: #fff; margin: 0 0 10px; border-radius: 4px; }
+.mm-repeater .mm-row-head { display: flex; justify-content: space-between; padding: 6px 10px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; font-weight: 600; }
+.mm-repeater .mm-row-tools { display: flex; gap: 10px; }
+.mm-repeater .mm-row-remove { color: #b32d2e; }
+.mm-repeater .mm-row-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 16px; padding: 10px; }
+.mm-repeater .mm-sub label { display: block; font-weight: 600; margin-bottom: 4px; }
+.mm-repeater .mm-sub-textarea, .mm-repeater .mm-sub-rich { grid-column: 1 / -1; }
+.mm-settings .nav-tab-wrapper { margin-bottom: 1em; }
