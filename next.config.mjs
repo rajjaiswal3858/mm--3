@@ -6,6 +6,11 @@ const nextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   images: { unoptimized: true },
+  // Files in /public are otherwise re-checked on every visit. One day fresh, then refreshed in the background.
+  async headers() {
+    const cache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }];
+    return ['images', 'models', 'videos', 'fonts', 'fav'].map((dir) => ({ source: `/${dir}/:path*`, headers: cache }));
+  },
   // Routes were renamed to the Marquis Manor information architecture; keep the old paths working.
   async redirects() {
     return [
