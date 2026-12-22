@@ -142,6 +142,11 @@ const FRAG_RENDER = `
         }
 
         float heightValue = texture2D(u_height, v_uv).r;
+        // Not raised by the pointer: every term below is multiplied by 0, so the result is this flat colour.
+        if (heightValue <= 0.0) {
+          gl_FragColor = vec4(u_lowColor, u_minAlpha);
+          return;
+        }
 
         float pageY = (u_resolution.y - gl_FragCoord.y) + u_scrollY;
         vec2 texUV = vec2(gl_FragCoord.x, pageY) / u_imgRes;
@@ -234,6 +239,7 @@ export class DynamicReliefLampEffect {
   private hasImage = false;
   private raf = 0;
   private isPaused = false;
+  private restFrames = 0;
   private uUpdate: Uniforms = {};
   private uRender: Uniforms = {};
 
@@ -402,6 +408,7 @@ export class DynamicReliefLampEffect {
     this.dpr = dpr;
     this.width = pw;
     this.height = ph;
+    this.restFrames = 0;
     this.canvas.width = pw;
     this.canvas.height = ph;
     this.canvas.style.width = `${w}px`;
@@ -444,6 +451,12 @@ export class DynamicReliefLampEffect {
     if (this.isPaused) { this.raf = 0; return; }
     const gl = this.gl;
     const o = this.options;
+    // Once the pointer has been out of reach long enough for the relief to sink back, the picture is flat and
+    // no longer depends on the scroll position: nothing to draw until it returns.
+    const { x, y } = this.mouse;
+    const near = x > -o.radius && y > -o.radius && x < this.width / this.dpr + o.radius && y < this.height / this.dpr + o.radius;
+    this.restFrames = near || !this.hasImage ? 0 : this.restFrames + 1;
+    if (this.restFrames > 240) { this.raf = requestAnimationFrame(this.loopTick); return; }
     const src = this.ping;
     const dst = 1 - this.ping;
 

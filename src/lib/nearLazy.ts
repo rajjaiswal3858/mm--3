@@ -6,21 +6,47 @@
 //   • starts a download only when the image is within one screen of the viewport;
 //   • loads what is on screen first, a few files at a time;
 //   • uses the plain URL, so the browser shares one download and one decode between repeated images;
+//   • draws large photos from a display copy with at least as many pixels as they occupy on screen (made by
+//     scripts/optimize-images.mjs): decoding a 42-megapixel file for a small card froze scrolling;
 //   • reserves the image's space up front from imageSizes.json, so nothing shifts when it arrives.
 import type { StringContext, StringObject } from '@fiddle-digital/string-tune';
 import sizes from '@/content/imageSizes.json';
 
 type Lib = typeof import('@fiddle-digital/string-tune');
 
-const SIZES = sizes as unknown as Record<string, [number, number]>;
+const SIZES = sizes as unknown as Record<string, [number, number, number[]?]>;
 const PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1' viewBox='0 0 1 1'%3E%3C/svg%3E";
 const PARALLEL = 4;
+
+/** The smallest copy that still covers the image's box in device pixels, or the full-size file. */
+const pick = (img: HTMLImageElement, src: string) => {
+  const [w, h, widths] = SIZES[src] ?? [];
+  if (!w || !h || !widths) return { url: src, width: Infinity };
+  const box = img.offsetWidth ? img : img.parentElement!;
+  const need = Math.max(box.offsetWidth, box.offsetHeight * (w / h)) * Math.max(1, window.devicePixelRatio || 1);
+  const width = need ? widths.find((v) => v >= need) : undefined;
+  if (!width) return { url: src, width: Infinity };
+  return { url: src.replace('/images/', '/images/_display/').replace(/(\.\w+)$/, `-${width}$1`), width };
+};
 
 export function createNearLazy(lib: Lib) {
   return class NearLazy extends lib.StringModule {
     private waiting = new Set<HTMLImageElement>();
     private loading = new Set<HTMLImageElement>();
     private started = new WeakSet<HTMLImageElement>();
+    private shown = new WeakMap<HTMLImageElement, number>();
+    /** The box grew (window resized, rotated): swap in a larger copy once it has loaded. */
+    private boxes = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const img = e.target as HTMLImageElement;
+        const best = pick(img, img.getAttribute('string-lazy')!);
+        if (best.width <= (this.shown.get(img) ?? Infinity)) continue;
+        this.shown.set(img, best.width);
+        const next = new Image();
+        next.onload = () => { if (this.shown.get(img) === best.width) img.src = best.url; };
+        next.src = best.url;
+      }
+    });
     private near = new IntersectionObserver(
       (entries) => {
         // Scrolled past before its turn: do not spend bandwidth on it.
@@ -52,6 +78,7 @@ export function createNearLazy(lib: Lib) {
       const img = object.htmlElement;
       if (!(img instanceof HTMLImageElement)) return;
       this.near.unobserve(img);
+      this.boxes.unobserve(img);
       this.waiting.delete(img);
       if (this.loading.delete(img)) this.pump();
     }
@@ -107,7 +134,10 @@ export function createNearLazy(lib: Lib) {
       img.addEventListener('load', onLoad);
       img.addEventListener('error', onError);
       img.decoding = 'async';
-      img.src = img.getAttribute('string-lazy')!;
+      const best = pick(img, img.getAttribute('string-lazy')!);
+      this.shown.set(img, best.width);
+      img.src = best.url;
+      if (best.width !== Infinity) this.boxes.observe(img);
     }
   };
 }

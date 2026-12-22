@@ -7,6 +7,9 @@
 //   File names do not change.
 // • The untouched original is kept in /image-originals (git-ignored, never served). Files that were already
 //   processed are skipped, so running this again never re-compresses an image twice.
+// • Large images the site uses also get display copies in /images/_display (640 … 4096 px wide, made from the
+//   original). Browsers draw a small card from a small copy instead of decoding a 42-megapixel file, which froze
+//   scrolling; src/lib/nearLazy.ts picks a copy with at least as many pixels as the image occupies on screen.
 // • A result is only used when it has the same width and height and is at least 10% smaller.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +32,7 @@ const mb = (n) => `${(n / 1e6).toFixed(2)} MB`;
 const log = fs.existsSync(logFile) ? JSON.parse(fs.readFileSync(logFile, 'utf8')) : {};
 
 // images/offices is only used by the WordPress theme.
-const files = walk(path.join(pub, 'images')).filter((f) => /\.(jpe?g|webp)$/i.test(f) && !rel(f).startsWith('images/offices/'));
+const files = walk(path.join(pub, 'images')).filter((f) => /\.(jpe?g|webp)$/i.test(f) && !/^images\/(offices|_display)\//.test(rel(f)));
 
 // Lossy WebP is already compact; only lossless ones (VP8L) or oversized cut-outs are worth redoing.
 const isLosslessWebp = (f) => fs.readFileSync(f).subarray(0, 4096).includes('VP8L');
@@ -82,10 +85,37 @@ async function optimise(file) {
 const queue = files.filter(wanted).sort((a, b) => fs.statSync(b).size - fs.statSync(a).size);
 await Promise.all(Array.from({ length: PARALLEL }, async () => { while (queue.length) await optimise(queue.shift()); }));
 
+// Display copies, named <file>-<width>.<ext>. Rebuilt only when missing or older than the served file.
+const WIDTHS = [640, 1280, 2560, 4096];
+const source = walk(path.join(repo, 'src')).filter((f) => /\.(tsx?|css)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 const sizes = {};
+const jobs = [];
 for (const f of files) {
   const m = await sharp(f, { limitInputPixels: false }).metadata();
-  sizes[`/${rel(f)}`] = [m.width, m.height];
+  const entry = [m.width, m.height];
+  sizes[`/${rel(f)}`] = entry;
+  if (m.width <= 2000 || !rel(f).startsWith('images/marquis/') || !source.includes(`/${path.basename(f)}`)) continue;
+  const widths = WIDTHS.filter((w) => w < m.width * 0.8);
+  entry.push(widths);
+  const name = (w) => path.join(pub, 'images/_display', path.relative(path.join(pub, 'images'), f).replace(/(\.\w+)$/, `-${w}$1`));
+  const missing = widths.filter((w) => !fs.existsSync(name(w)) || fs.statSync(name(w)).mtimeMs < fs.statSync(f).mtimeMs);
+  if (missing.length) jobs.push({ f, missing, name, jpeg: m.format === 'jpeg' });
 }
+await Promise.all(Array.from({ length: PARALLEL }, async () => {
+  while (jobs.length) {
+    const { f, missing, name, jpeg } = jobs.shift();
+    const original = path.join(backup, rel(f));
+    let from = log[rel(f)] && fs.existsSync(original) ? original : f;
+    // Largest first; each smaller copy is made from the one before it held in memory, uncompressed.
+    for (const w of [...missing].sort((a, b) => b - a)) {
+      const px = sharp(from, typeof from === 'string' ? { limitInputPixels: false } : undefined).keepIccProfile().resize({ width: w, kernel: 'lanczos3' });
+      fs.mkdirSync(path.dirname(name(w)), { recursive: true });
+      const lossless = await px.png({ compressionLevel: 1 }).toBuffer();
+      const img = sharp(lossless).keepIccProfile();
+      await (jpeg ? img.jpeg({ quality: 90, mozjpeg: true, progressive: false, chromaSubsampling: '4:4:4' }) : img.webp({ quality: 90, alphaQuality: 100, smartSubsample: true })).toFile(name(w));
+      from = lossless;
+    }
+  }
+}));
 fs.writeFileSync(path.join(repo, 'src/content/imageSizes.json'), `${JSON.stringify(sizes).replace(/\],/g, '],\n')}\n`);
 console.log(`${Object.keys(sizes).length} image sizes -> src/content/imageSizes.json`);

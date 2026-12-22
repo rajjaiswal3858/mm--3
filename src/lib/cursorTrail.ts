@@ -77,6 +77,7 @@ export function createCursorTrail(opts: Partial<TrailOptions> = {}): TrailContro
       hasPointer = true; lastX = x; lastY = y; lastT = now; alpha = 1;
       pts.forEach((p) => { p.x = x; p.y = y; p.vx = 0; p.vy = 0; });
       target.x = x; target.y = y;
+      schedule();
       return;
     }
     const dt = Math.max(1, now - lastT) / 1000;
@@ -84,6 +85,7 @@ export function createCursorTrail(opts: Partial<TrailOptions> = {}): TrailContro
     const s = Math.min(1, v / n.speedMax);
     speed = speed + (s - speed) * n.speedSmoothing;
     lastX = x; lastY = y; lastT = now; target.x = x; target.y = y; alpha = 1;
+    schedule();
   };
 
   const onPointer = (e: PointerEvent | MouseEvent) => move(e.clientX, e.clientY);
@@ -174,7 +176,9 @@ export function createCursorTrail(opts: Partial<TrailOptions> = {}): TrailContro
       } else ctx!.fillStyle = c0;
       ctx!.fill();
     }
-    raf = requestAnimationFrame(draw);
+    // The ribbon has caught up with a still pointer: stop until it moves (or the window is resized).
+    const settled = pts.every((p) => Math.abs(p.x - target.x) + Math.abs(p.y - target.y) + Math.abs(p.vx) + Math.abs(p.vy) < 0.05);
+    if (!settled) raf = requestAnimationFrame(draw);
   }
 
   schedule();

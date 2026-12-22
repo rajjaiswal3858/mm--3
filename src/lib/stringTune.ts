@@ -1,7 +1,7 @@
 'use client';
 
 // StringTune bootstrap — mirrors the original Nuxt plugin exactly:
-// same modules, same order, same settings, started at 60fps after hydration.
+// same modules, same order, same settings, started at ~60fps after hydration.
 import type { StringTune as StringTuneType } from '@fiddle-digital/string-tune';
 import { useEffect, useRef } from 'react';
 import { createNearLazy } from './nearLazy';
@@ -40,7 +40,9 @@ export function initStringTune(): Promise<StringTuneInstance> {
     // npm 1.2.7 defaults differ (speed .09, accel .42, multiplier 1.1, stop .08) — restore the originals.
     // acceleration maps to speedAccelerate as 0.1 + 0.4 * a  →  a = 0.375 gives 0.25.
     t.scroll.configure({ speed: 0.1, acceleration: 0.375, multiplier: 1, stopThreshold: 0.1 });
-    t.start(60);
+    // Motion is counted per frame, so ~60 updates/s is right on every display. A cap of exactly 60 (16.67 ms) can
+    // narrowly miss a 60/120 Hz refresh and hold the page still for a frame; 65 leaves 1.3 ms of tolerance.
+    t.start(65);
     instance = t;
     return t;
   });

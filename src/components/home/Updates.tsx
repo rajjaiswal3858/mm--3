@@ -27,7 +27,6 @@ const ITEMS = [
 ];
 const N = ITEMS.length;
 const mod = (v: number) => ((v % N) + N) % N;
-const frames2 = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 const UB = { enter: 900, leave: 900 };
 
 export default function Updates({ scope }: { scope: string }) {
@@ -54,7 +53,9 @@ export default function Updates({ scope }: { scope: string }) {
     return out.join(' ');
   };
 
-  // Min-height: render every item, keep the tallest section height.
+  // Min-height: render every item, keep the tallest section height. All in one go, before the browser paints:
+  // spread over frames, each step changed the page height and made StringTune re-measure the whole page
+  // (100+ ms a time) just as the visitor started to scroll.
   useEffect(() => {
     let alive = true;
     let running = false, again = false;
@@ -67,12 +68,9 @@ export default function Updates({ scope }: { scope: string }) {
       let max = 0;
       for (let i = 0; i < N; i++) {
         flushSync(() => setActive(i));
-        await frames2();
-        if (!alive || !root.current) return;
         max = Math.max(max, root.current.offsetHeight);
       }
-      flushSync(() => setActive(keep));
-      setMinHeight(max);
+      flushSync(() => { setActive(keep); setMinHeight(max); });
     };
     const run = async () => {
       if (running) { again = true; return; }

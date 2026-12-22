@@ -1,5 +1,5 @@
 // Long-form text page in the original policy-page layout (pages/imagine-possible-policy.vue, scope
-// data-v-9ceb913b). Used by Privacy Policy and Contact. Children are rendered inside <article>; give
+// data-v-9ceb913b). Used by Privacy Policy. Children are rendered inside <article>; give
 // them the `A` scope attributes so the original article styles (h3, p.-m, hr, .contacts) apply.
 import type { ReactNode } from 'react';
 import MainFooter from '@/components/layout/MainFooter';

@@ -2,7 +2,7 @@
 // handed to the visitor's e-mail client, pre-addressed to Marquis Manor with the form contents.
 import { CONTACT, SITE } from '@/content/marquis';
 
-export type EnquiryValues = Partial<Record<'name' | 'email' | 'phone' | 'city' | 'message', unknown>>;
+export type EnquiryValues = Partial<Record<'name' | 'email' | 'phone' | 'city' | 'location' | 'message', unknown>>;
 
 const line = (label: string, v: unknown) => (typeof v === 'string' && v.trim() ? `${label}: ${v.trim()}\n` : '');
 
@@ -15,6 +15,7 @@ export function enquiryMailto(values: EnquiryValues): string {
     line('Email', values.email) +
     line('Phone', values.phone) +
     line('City', values.city) +
+    line('Location of project', values.location) +
     (typeof values.message === 'string' && values.message.trim() ? `\n${values.message.trim()}\n` : '');
   return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

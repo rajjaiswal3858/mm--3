@@ -1,9 +1,9 @@
 'use client';
 
 // Home › Welcome (Welcome.vue, scope data-v-6c6a6d99).
-// Hero with split "The Art of Luxury" title, spotlight-lit obsidian stone and an arch clip-path whose
-// apex rises with the section's scroll progress (StringTune `object:progress:welcome`).
-import { CSSProperties, useRef, useState } from 'react';
+// Hero with split "The Art of Luxury" title, spotlight-lit obsidian stone and an arch whose apex rises with
+// the section's scroll progress (--progress). The arch is drawn once, fully risen, and scaled in app.css.
+import { CSSProperties, useState } from 'react';
 import { ENQUIRY, PRODUCTS } from '@/content/marquis';
 import { bus } from '@/lib/bus';
 import { useStringTune } from '@/lib/stringTune';
@@ -12,47 +12,23 @@ import { BaseImage, GridRow } from '../base/Base';
 
 const S = 'data-v-6c6a6d99';
 const V = { [S]: '' };
-const EPS = 0.001;
-const archD = (p: number) => `M 0 1 L 0 0.75 Q 0.5 ${0 - p * 0.75} 1 0.75 L 1 1 Z`;
 
 export default function Welcome({ scope }: { scope: string }) {
-  const archPath = useRef<SVGPathElement>(null);
   const [mobile, setMobile] = useState(false);
 
   useStringTune((st) => {
-    let raf = 0;
-    let pending: number | null = null;
-    let last = 0;
-    const flush = () => {
-      raf = 0;
-      if (pending === null) return;
-      const p = pending;
-      pending = null;
-      if (Math.abs(p - last) < EPS) return;
-      archPath.current?.setAttribute('d', archD(p));
-      last = p;
-    };
-    const onProgress = (p: number) => {
-      if (!Number.isFinite(p)) return;
-      pending = p;
-      if (!raf) raf = requestAnimationFrame(flush);
-    };
     const onMobile = (v: boolean) => setMobile(!!v);
-    st.on('object:progress:welcome', onProgress);
     st.on('screen:mobile', onMobile);
-    return () => {
-      st.off('object:progress:welcome', onProgress);
-      st.off('screen:mobile', onMobile);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    return () => st.off('screen:mobile', onMobile);
   });
 
   return (
     <section className="c-welcome" string="progress" string-id="welcome" string-self-disable="" string-enter-vp="top" data-header-color="light" {...{ [scope]: '' }} {...V}>
+      <div className="arch" aria-hidden="true" string-copy-from="welcome" {...V} />
       <svg width="0" height="0" {...V}>
         <defs {...V}>
           <clipPath id="arch" clipPathUnits="objectBoundingBox" {...V}>
-            <path ref={archPath} d="M 0 1 L 0 0.75 Q 0.5 0 1 0.75 L 1 1 Z" {...V} />
+            <path d="M 0 1 L 0 0.6 Q 0.5 -0.6 1 0.6 L 1 1 Z" {...V} />
           </clipPath>
         </defs>
       </svg>

@@ -58,6 +58,9 @@ npm run build && npm start
   refreshes `src/content/imageSizes.json`, which reserves each image's space before it loads.
 - `src/lib/nearLazy.ts` replaces StringTune's `StringLazy` (which downloads every image at page start): images load
   when they are within one screen of the viewport, visible ones first. Markup stays `string="lazy" string-lazy="…"`.
+- The same command also writes smaller copies of very large photos to `public/images/_display`. `nearLazy.ts` shows the
+  smallest copy that still covers the box at the screen's full sharpness, and the full-size photo when none does, so the
+  browser does not unpack an 8192 px photo for a small card in the middle of a scroll. Do not edit that folder by hand.
 - `/images`, `/models`, `/videos`, `/fonts` and `/fav` are cached by browsers for a day (`next.config.mjs`). To show a
   replaced image to returning visitors at once, give it a new file name.
 

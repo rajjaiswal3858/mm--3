@@ -18,7 +18,8 @@ export function createHeaderColorBinder(emitHeaderDark: (dark: boolean) => void)
   let list: Entry[] = [];
   let observer: MutationObserver | null = null;
   let listening = false;
-  let rafScroll = 0;
+  let line: IntersectionObserver | null = null;
+  let checkTimer = 0;
   let rafRebuild = 0;
   let lastY = 0;
   let current: boolean | null = null;
@@ -88,16 +89,26 @@ export function createHeaderColorBinder(emitHeaderDark: (dark: boolean) => void)
     }
   };
 
+  // Reading section positions on every scroll frame forced a full layout each time and made scrolling stutter.
+  // The browser reports when a section reaches the viewport's top edge; a slow check covers sections that are
+  // skipped by a fast scroll or have no height.
+  const watch = () => {
+    line?.disconnect();
+    line = new IntersectionObserver(onScrollFrame, { rootMargin: '0px 0px -100% 0px' });
+    for (const e of list) line.observe(e.element);
+  };
   const onScroll = () => {
-    if (!rafScroll) rafScroll = requestAnimationFrame(() => { rafScroll = 0; onScrollFrame(); });
+    if (!checkTimer) checkTimer = window.setTimeout(() => { checkTimer = 0; onScrollFrame(); }, 200);
   };
   const rebuild = () => {
-    if (!rafRebuild) rafRebuild = requestAnimationFrame(() => { rafRebuild = 0; collect(); resolve(); });
+    if (!rafRebuild) rafRebuild = requestAnimationFrame(() => { rafRebuild = 0; collect(); resolve(); watch(); });
   };
 
   const unlisten = () => {
     observer?.disconnect();
     observer = null;
+    line?.disconnect();
+    line = null;
     if (listening) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', rebuild);
@@ -107,9 +118,9 @@ export function createHeaderColorBinder(emitHeaderDark: (dark: boolean) => void)
 
   const cleanup = () => {
     unlisten();
-    if (rafScroll) cancelAnimationFrame(rafScroll);
+    clearTimeout(checkTimer);
     if (rafRebuild) cancelAnimationFrame(rafRebuild);
-    rafScroll = rafRebuild = 0;
+    checkTimer = rafRebuild = 0;
     map.clear();
     list = [];
     lastY = 0;
@@ -121,6 +132,7 @@ export function createHeaderColorBinder(emitHeaderDark: (dark: boolean) => void)
     collect();
     resolve();
     lastY = window.scrollY || 0;
+    watch();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', rebuild, { passive: true });
     listening = true;

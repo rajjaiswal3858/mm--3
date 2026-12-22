@@ -315,6 +315,54 @@ export const STUDIO_STRENGTHS = [
 ];
 
 /** Appointment / enquiry form (official "Book An Appointment To View Our Luxury Catalogue"). */
+/** About page. */
+export const ABOUT_PAGE = {
+  eyebrow: 'About Us',
+  title: ['Philosophy', '&', 'Lineage'],
+  journey: {
+    title: 'Journey',
+    image: { src: `${IMG}/interiors/furniture-hero-mobile.webp`, alt: 'Living room with arched, lit shelving and a deep red sofa' },
+    lead: 'Marquis Manor, based in the heart of Dubai, was founded to fulfill a burgeoning demand for unparalleled luxury and unique craftsmanship. Born from the vision of providing bespoke furniture that caters to individual tastes and preferences, Marquis Manor stands as a beacon of customer-centric innovation in the world of luxury interiors.',
+    text: [
+      'At Marquis Manor, we believe in the power of personalization. Imagine a company where you can design your own luxury furniture, selecting from a diverse range of fabrics, woods, colors, and sizes. Our process begins with understanding your unique ideas and needs. From there, our team of professionals meticulously crafts pieces that are nothing short of immaculate and flawless.',
+      'We pride ourselves on our unwavering commitment to excellence. Sourcing premium quality materials from around the globe, we ensure that every creation meets the highest standards of luxury and durability. Our primary goal is to provide you with the best, never settling for average.',
+      'Marquis Manor is more than just a furniture company; it is a gateway to creating your dream living space. Experience the ultimate in personalized luxury and craftsmanship with Marquis Manor, where your vision becomes a reality.',
+    ],
+  },
+  inspiration: {
+    title: 'Inspiration',
+    image: { src: `${IMG}/collections/jungle-book.jpg`, alt: 'Jungle Book Collection interior with palm artwork and greenery' },
+    text: [
+      'At Marquis Manor, we embody the pinnacle of creativity and style, crafting furniture that transforms spaces into works of art. Each piece showcased on our website is meticulously designed, drawing inspiration from the enchanting wonders of nature, the majesty of wildlife, and the serenity of marine life.',
+      'We take immense pride in our unique creations, knowing that every design is exclusive and impossible to find anywhere else. Our artisans pour their hearts into every detail, ensuring that each piece is a masterpiece, reflecting the beauty and harmony of the natural world.',
+      'When you explore our collection, you’ll discover furniture that tells a story, capturing the essence of its inspiration. From the graceful curves of a dolphin’s leap to the furniture inspired by space our designs are a celebration of nature’s splendor, brought to life through exceptional craftsmanship.',
+    ],
+    closing: 'We believe in offering more than just furniture; we offer a journey into a realm of elegance and sophistication, where every item is a testament to our dedication to excellence.',
+  },
+  craftsmanship: {
+    title: 'Craftsmanship',
+    image: { src: `${IMG}/studio/craftsmen.webp`, alt: 'Craftsmen shaping a wooden table top in the workshop' },
+    text: [
+      'Craftsmanship at Marquis Manor is a manifestation of the noble art and unremitting accuracy. All pieces of furniture are carefully crafted by master artisans who flawlessly combine old knowledge with modern technological skills. Every phase, however, is done with careful consideration, so that the final finishing touches are perfect structure, elegant lines, and eternally classy.',
+      'Only the best materials are chosen, the best woods, the best metals, the richest fabric, the custom-made finishes, all of which are used due to their beauty, durability, and permanence. These are sculpted patiently, assembled and refined by hand leading to a perfect joinery, opulent upholstery and hand-worked detail which radiates silent luxury.',
+      'Luxury is in accuracy and moderation. We do not believe in wastefulness or volume production, we strive for excellence in details. Each curve is carefully designed, each texture premeditated and each finish finished to the utmost degree. Craftsmanship is not merely a talent at Marquis Manor but a trademark of class, eternity and high standards of living.',
+    ],
+  },
+};
+
+/** Contact page (e-mail, phone and offices come from CONTACT). */
+export const CONTACT_PAGE = {
+  title: ['Where', 'Bespoke Luxury', 'Begins'],
+  intro: [
+    'At Marquis Manor, we believe true luxury is personal—crafted through timeless design, tailored furniture, and curated interiors that reflect your vision. Our exclusive collections and iconic creations are available to experience by appointment only.',
+    'Whether you’re ready to begin your bespoke journey or wish to explore our curated designs, we invite you to connect with us.',
+  ],
+  statement: 'Marquis Manor — Curating Exceptional Living, One Iconic Space at a Time.',
+  formTitle: 'Appointment Form',
+  fields: { name: 'Full Name', email: 'Email', phone: 'Contact No.', location: 'Location of Project', message: 'Message' },
+  submit: 'Submit',
+};
+
 export const ENQUIRY = {
   open: 'Book Appointment',
   headerButton: 'Enquire Now',
