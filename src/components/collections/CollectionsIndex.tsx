@@ -1,15 +1,16 @@
 'use client';
 
 // Collections › opening: the seven interiors as a deck of framed cards over the antique map. The front card is
-// the current collection; the ones before it peek out above, the ones after it below. It deals the next card by
-// itself until the visitor takes over (ring, a card behind, arrow keys, swipe); the front card opens its chapter.
+// the current collection; the ones before it peek out above, the ones after it below. It keeps dealing the
+// next card by itself; the ring, a card behind, the arrow keys or a swipe choose one (and restart the wait), and the
+// front card opens its chapter. It only waits while a card has keyboard focus or the deck is off screen.
 import { CSSProperties, KeyboardEvent, PointerEvent, useEffect, useRef, useState } from 'react';
 import { COLLECTIONS, COLLECTIONS_PAGE as C } from '@/content/marquis';
 import { BaseImage, GridRow } from '../base/Base';
 import { goToChapter } from './chapters';
 
 const N = COLLECTIONS.length;
-const DEAL_MS = 5000;
+const DEAL_MS = 4000;
 const SWIPE_PX = 40;
 
 /** Places from the front card, the short way round: -3 … 3. */
@@ -42,7 +43,7 @@ export default function CollectionsIndex() {
     return () => clearTimeout(t);
   }, [active, auto, held, visible]);
 
-  const show = (i: number) => { setAuto(false); setActive((i + N) % N); };
+  const show = (i: number) => setActive((i + N) % N);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') show(active + 1);
     else if (e.key === 'ArrowLeft') show(active - 1);
@@ -72,12 +73,11 @@ export default function CollectionsIndex() {
           role="group"
           aria-label={C.title}
           onKeyDown={onKeyDown}
-          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeld(true); }}
-          onPointerLeave={() => { setHeld(false); downX.current = null; }}
+          onPointerLeave={() => { downX.current = null; }}
           onPointerDown={(e) => { downX.current = e.clientX; swiped.current = false; }}
           onPointerUp={onPointerUp}
           onPointerCancel={() => { downX.current = null; }}
-          onFocus={() => setHeld(true)}
+          onFocus={(e) => setHeld(e.target.matches(':focus-visible'))}
           onBlur={() => setHeld(false)}
         >
           {COLLECTIONS.map((x, i) => {
