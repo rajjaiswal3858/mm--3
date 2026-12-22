@@ -217,6 +217,12 @@ figure.blured[data-v-263c9f6a] img { filter: brightness(1.32) contrast(0.58) sat
 /* Collections gallery counter / name over the interiors, and the card-stack piece name over product
    photos: a soft shadow/halo in the opposite tone gives them a clean edge. */
 .c-places .sequesnce-nav[data-v-7eb8a498] { text-shadow: 0 1px 2px rgba(var(--c-black-rgb), 0.55), 0 0 24px rgba(var(--c-black-rgb), 0.45); }
+/* Collections gallery: slides came in / went out at scale(1.5, 1.2), which visibly stretched the photos.
+   Same motion with an even zoom, so the proportions never change. */
+.c-places .places-story .-w .sticky-container .-gc .sequence-container .sequence-controller figure[data-v-7eb8a498] img {
+  transform: translateZ(0) scale(1.1);
+  transform-origin: 50% 50%;
+}
 .c-objects .sequesnce-nav .place-name[data-v-99613b87] { text-shadow: 0 0 10px rgba(var(--c-yellow-rgb), 0.95), 0 0 2px rgba(var(--c-yellow-rgb), 0.9); }
 /* Card-stack piece name: the nav starts one column left of the card, so long names ("Butterfly
    Center Table") ran over the product photo. On desktop the name ends at the nav's left edge instead,
