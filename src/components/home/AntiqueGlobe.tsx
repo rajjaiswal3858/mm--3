@@ -5,8 +5,9 @@
 // Rendered with three.js on a transparent canvas so it sits on the parchment map. The ball turns
 // slowly on its own tilted axis inside the brass stand; drag to turn the whole model around and tilt
 // the view (with inertia).
-// three.js and the model load only when the section nears the viewport; rendering pauses off-screen
-// and the idle spin honours reduced motion.
+// three.js and the model are fetched together at low priority once the page has loaded and is idle (or at
+// once if the section comes near first); the scene is built when the section nears the viewport. Rendering
+// pauses off-screen and the idle spin honours reduced motion.
 import { useEffect, useRef } from 'react';
 
 const MODEL = '/models/antique-globe.glb';
@@ -15,6 +16,26 @@ const CREDIT_URL = 'https://sketchfab.com/3d-models/antique-globe-78b47132c6be42
 const AZIMUTH = (-18 * Math.PI) / 180;
 const ELEVATION = (12 * Math.PI) / 180;
 const FOV = 30;
+
+const fetchAssets = (priority: 'low' | 'high') =>
+  Promise.all([
+    import('three'),
+    import('three/examples/jsm/loaders/GLTFLoader.js'),
+    import('three/examples/jsm/environments/RoomEnvironment.js'),
+    fetch(MODEL, { priority } as RequestInit).then((r) => {
+      if (!r.ok) throw new Error(`${MODEL}: HTTP ${r.status}`);
+      return r.arrayBuffer();
+    }),
+  ]);
+let assets: ReturnType<typeof fetchAssets> | null = null;
+/** Code + model, downloaded in parallel and kept for later visits to the page. A failure can be retried. */
+const loadAssets = (priority: 'low' | 'high') => {
+  if (!assets) {
+    assets = fetchAssets(priority);
+    assets.catch(() => { assets = null; });
+  }
+  return assets;
+};
 
 export default function AntiqueGlobe({ className = '' }: { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -28,9 +49,7 @@ export default function AntiqueGlobe({ className = '' }: { className?: string })
     let cleanup = () => {};
 
     const start = async () => {
-      const THREE = await import('three');
-      const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-      const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+      const [THREE, { GLTFLoader }, { RoomEnvironment }, glb] = await loadAssets('high');
       if (!alive) return;
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,8 +71,9 @@ export default function AntiqueGlobe({ className = '' }: { className?: string })
 
       const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 100);
 
-      const gltf = await new GLTFLoader().loadAsync(MODEL);
-      if (!alive) { renderer.dispose(); envTex.dispose(); pmrem.dispose(); return; }
+      const discard = () => { renderer.dispose(); envTex.dispose(); pmrem.dispose(); };
+      const gltf = await new GLTFLoader().parseAsync(glb, '');
+      if (!alive) return discard();
       const model = gltf.scene;
       // The whole model turns on a pivot (yaw); the camera orbits up/down (pitch).
       const pivot = new THREE.Group();
@@ -63,6 +83,20 @@ export default function AntiqueGlobe({ className = '' }: { className?: string })
       // The spinning ball is its own node; its local Z axis runs pole to pole.
       const nodes: import('three').Object3D[] = [];
       model.traverse((o) => nodes.push(o));
+
+      // Compile shaders and upload textures one by one before the first frame, so scrolling stays smooth.
+      await renderer.compileAsync(scene, camera);
+      const textures = new Set<import('three').Texture>();
+      for (const n of nodes) {
+        const mat = (n as import('three').Mesh).material;
+        for (const m of Array.isArray(mat) ? mat : mat ? [mat] : []) for (const t of Object.values(m)) if (t instanceof THREE.Texture) textures.add(t);
+      }
+      for (const t of textures) {
+        if (!alive) return discard();
+        renderer.initTexture(t);
+        await new Promise((r) => setTimeout(r, 16));
+      }
+      if (!alive) return discard();
       const ball = nodes.find((o) => /^Globe_low/i.test(o.name) && !(o as import('three').Mesh).isMesh) ?? null;
       if (!ball) console.warn('AntiqueGlobe: globe node not found; it will not spin');
       const spinAxis = new THREE.Vector3(0, 0, 1);
@@ -233,19 +267,30 @@ export default function AntiqueGlobe({ className = '' }: { className?: string })
       };
     };
 
-    // Load three.js + the model only when the globe gets near the viewport.
+    // Fetch ahead of time once the page itself has finished loading (not on data-saver connections).
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let idleTimer = 0;
+    const prefetch = () => { idleTimer = window.setTimeout(() => loadAssets('low').catch(() => {}), 1500); };
+    if (!saveData) {
+      if (document.readyState === 'complete') prefetch();
+      else window.addEventListener('load', prefetch, { once: true });
+    }
+
+    // Build the scene only when the globe gets near the viewport.
     const near = new IntersectionObserver(
       ([en]) => {
         if (!en.isIntersecting) return;
         near.disconnect();
         start().catch((err) => console.error('AntiqueGlobe:', err));
       },
-      { rootMargin: '600px 0px' },
+      { rootMargin: '1200px 0px' },
     );
     near.observe(root);
 
     return () => {
       alive = false;
+      clearTimeout(idleTimer);
+      window.removeEventListener('load', prefetch);
       near.disconnect();
       cleanup();
     };

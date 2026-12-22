@@ -51,6 +51,16 @@ npm run build && npm start
   `data-header-color` that matches what is under the header. The overrides and their reasons are in the
   "Readability & contrast" block of `src/styles/app.css`.
 
+## Images & loading speed
+
+- After adding or replacing an image, run `npm run optimize:images`. It shrinks heavy files at the **same pixel
+  dimensions** and file name, keeps the untouched original in `/image-originals` (git-ignored: back it up yourself), and
+  refreshes `src/content/imageSizes.json`, which reserves each image's space before it loads.
+- `src/lib/nearLazy.ts` replaces StringTune's `StringLazy` (which downloads every image at page start): images load
+  when they are within one screen of the viewport, visible ones first. Markup stays `string="lazy" string-lazy="…"`.
+- `/images`, `/models`, `/videos`, `/fonts` and `/fav` are cached by browsers for a day (`next.config.mjs`). To show a
+  replaced image to returning visitors at once, give it a new file name.
+
 ## Conventions
 
 - Elements that StringTune touches (anything with `string*` attributes) must not have their children or
