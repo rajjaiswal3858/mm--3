@@ -22,6 +22,8 @@ type Props = {
   stringKey?: string;
   inputMode?: 'text' | 'email' | 'tel';
   autoComplete?: string;
+  /** Text already in the field when it mounts. */
+  initial?: string;
   className?: string;
   style?: CSSProperties;
   scope?: Scope;
@@ -30,8 +32,8 @@ type Props = {
 
 const V = { 'data-v-8910626f': '' };
 
-export default function BaseInput({ cols = '1', name, name1, name2, itsPlaceholder, forID, isTextarea, min, stringRules, stringKey, inputMode, autoComplete, className, style, scope, ...rest }: Props) {
-  const [value, setValue] = useState('');
+export default function BaseInput({ cols = '1', name, name1, name2, itsPlaceholder, forID, isTextarea, min, stringRules, stringKey, inputMode, autoComplete, initial = '', className, style, scope, ...rest }: Props) {
+  const [value, setValue] = useState(initial);
   const [focused, setFocused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 

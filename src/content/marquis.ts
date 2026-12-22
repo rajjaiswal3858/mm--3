@@ -131,6 +131,21 @@ export const COLLECTIONS: Collection[] = [
   },
 ];
 
+/** Collections page. */
+export const COLLECTIONS_PAGE = {
+  title: 'Collections',
+  open: 'View the collection:',
+  show: 'Show',
+  next: 'Next collection',
+  enquire: 'Enquire',
+  /** Written into the enquiry form when it is opened from a collection. */
+  message: (subject: string) => `I would like to know more about the ${subject}.`,
+  piece: 'From this collection',
+  moreTitle: 'More from the House',
+  moreText: 'Pieces from the Angel, Bagicha and Accessories collections.',
+  madeTitle: 'Made to Order',
+};
+
 /** Total collections listed on themarquismanor.com/collections. */
 export const COLLECTION_COUNT = 11;
 

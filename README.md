@@ -61,6 +61,8 @@ npm run build && npm start
 - The same command also writes smaller copies of very large photos to `public/images/_display`. `nearLazy.ts` shows the
   smallest copy that still covers the box at the screen's full sharpness, and the full-size photo when none does, so the
   browser does not unpack an 8192 px photo for a small card in the middle of a scroll. Do not edit that folder by hand.
+- Collections page: each collection also needs two 4:5 close-ups, `public/images/marquis/collections/details/<name>-1.webp` and
+  `-2.webp` (cut from the full-size photo), and an entry in `LOOKS` in `src/components/collections/CollectionChapters.tsx`.
 - `/images`, `/models`, `/videos`, `/fonts` and `/fav` are cached by browsers for a day (`next.config.mjs`). To show a
   replaced image to returning visitors at once, give it a new file name.
 
